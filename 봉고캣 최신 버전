@@ -40,18 +40,15 @@
       gap: 6px !important;
       border-radius: 14px !important;
     }
-    /* 황금 고양이 테마 (고태윤1130) */
     #bongo-cat-widget.golden-mode {
       border-color: #FFD700 !important;
       box-shadow: 0 12px 35px rgba(255, 215, 0, 0.55) !important;
     }
-    /* 스카이 전체 테마 (권예준1230) */
     #bongo-cat-widget.sky-mode {
       background: #A5F3FC !important;
       border-color: #0284c7 !important;
       box-shadow: 0 12px 35px rgba(165, 243, 252, 0.75) !important;
     }
-    /* 개발자 모드 */
     #bongo-cat-widget.dev-mode {
       border-color: #38bdf8 !important;
       box-shadow: 0 12px 35px rgba(56, 189, 248, 0.55) !important;
@@ -299,7 +296,6 @@
   container.id = 'bongo-cat-widget';
   document.body.appendChild(container);
 
-  // 상단 이동 및 미니 모드 바
   const topBar = document.createElement('div');
   topBar.className = 'bongo-top-bar';
   container.appendChild(topBar);
@@ -413,7 +409,6 @@
   devArtPre.textContent = DEV_ARTS[1];
   catBox.appendChild(devArtPre);
 
-  // 비밀 문구 입력 시 고양이 그림 영역에 표시할 출력 문자
   const trafficOutput = document.createElement('div');
   trafficOutput.id = 'bongo-traffic-output';
   trafficOutput.textContent = 'ㅗ';
@@ -451,7 +446,6 @@
   kbContainer.className = 'bongo-kb-container bongo-hide-in-mini';
   container.appendChild(kbContainer);
 
-  // 클립보드 복사 / 불러오기 / 초기화 컨트롤 바
   const ctrlBar = document.createElement('div');
   ctrlBar.className = 'bongo-ctrl-bar bongo-hide-in-mini';
   container.appendChild(ctrlBar);
@@ -521,13 +515,14 @@
   let keyTimestamps = [];
   let lastHand = 'right';
   let isGoldenCat = false;
-  let devModeType = 0; // 0: 꺼짐, 1: 고태윤 개발자, 2: 권예준 개발자
+  let devModeType = 0;
   let isSkyMode = false;
   let isMiniMode = false;
   let savedPos = null;
   let codeBuffer = '';
   let charBuffer = '';
   let compositionBuffer = '';
+  let isTrafficMode = false;
   let saveStatusTimer = null;
 
   function showSaveStatus(text, color) {
@@ -797,7 +792,6 @@
     saveState();
   }
 
-  // '교통법규를 지키세요' 또는 영문 자판 입력을 감지하면 ㅗ를 표시
   function checkTrafficPhrase() {
     const koreanPhrase = '교통법규를 지키세요';
     const romanizedPhrase = 'ryxhdqjqrbfmf wlzltpdy';
@@ -811,14 +805,21 @@
       charBuffer = '';
       compositionBuffer = '';
 
-      // 고양이 영역에는 다른 그림 없이 ㅗ 하나만 표시
-      catSvgWrapper.style.setProperty('display', 'none', 'important');
-      devArtPre.style.setProperty('display', 'none', 'important');
-      trafficOutput.textContent = 'ㅗ';
-      trafficOutput.style.setProperty('display', 'flex', 'important');
-
-      keyDisplay.textContent = '입력: [ ㅗ ]';
-      showSaveStatus('교통법규 문구 감지!', '#fbbf24');
+      if (isTrafficMode) {
+        isTrafficMode = false;
+        trafficOutput.style.setProperty('display', 'none', 'important');
+        applyVisualModes();
+        keyDisplay.textContent = '입력: [ 고양이 복귀 ]';
+        showSaveStatus('고양이 화면으로 복귀!', '#51cf66');
+      } else {
+        isTrafficMode = true;
+        catSvgWrapper.style.setProperty('display', 'none', 'important');
+        devArtPre.style.setProperty('display', 'none', 'important');
+        trafficOutput.textContent = 'ㅗ';
+        trafficOutput.style.setProperty('display', 'flex', 'important');
+        keyDisplay.textContent = '입력: [ ㅗ ]';
+        showSaveStatus('교통법규 문구 감지!', '#fbbf24');
+      }
     }
   }
 
@@ -864,12 +865,10 @@
     showSaveStatus('이전 기록 복원됨', isSkyMode ? '#047857' : '#51cf66');
   }
 
-  // 기존 드래그/리사이즈 리스너 정리
   if (window._bongoDragMove) document.removeEventListener('mousemove', window._bongoDragMove, true);
   if (window._bongoDragEnd) document.removeEventListener('mouseup', window._bongoDragEnd, true);
   if (window._bongoWindowResize) window.removeEventListener('resize', window._bongoWindowResize);
 
-  // 이동 버튼 드래그 이벤트
   let isDragging = false;
   let dragOffsetX = 0;
   let dragOffsetY = 0;
@@ -908,7 +907,6 @@
   document.addEventListener('mouseup', window._bongoDragEnd, true);
   window.addEventListener('resize', window._bongoWindowResize);
 
-  // 미니 모드(접기/펼치기) 버튼 이벤트
   miniBtn.addEventListener('click', function() {
     this.blur();
     isMiniMode = !isMiniMode;
@@ -916,7 +914,6 @@
     saveState();
   });
 
-  // 클립보드 복사
   copyBtn.addEventListener('click', function() {
     this.blur();
     const code = encodeClipboardCode();
@@ -932,7 +929,6 @@
     }
   });
 
-  // 클립보드 불러오기
   pasteBtn.addEventListener('click', async function() {
     this.blur();
     let raw = '';
@@ -967,7 +963,6 @@
     }
   });
 
-  // 초기화
   resetBtn.addEventListener('click', function() {
     this.blur();
     if (!confirm('저장된 타수, 마우스 클릭, 모드 기록을 모두 초기화할까요?')) return;
