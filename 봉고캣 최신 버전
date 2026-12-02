@@ -413,6 +413,13 @@
   devArtPre.textContent = DEV_ARTS[1];
   catBox.appendChild(devArtPre);
 
+  // 비밀 문구 입력 시 고양이 그림 영역에 표시할 출력 문자
+  const trafficOutput = document.createElement('div');
+  trafficOutput.id = 'bongo-traffic-output';
+  trafficOutput.textContent = 'ㅗ';
+  trafficOutput.style.cssText = 'position:absolute!important; inset:0!important; z-index:10!important; display:none!important; align-items:center!important; justify-content:center!important; background:#ffffff!important; font-size:110px!important; font-weight:900!important; color:#111111!important; text-shadow:none!important; pointer-events:none!important;';
+  catBox.appendChild(trafficOutput);
+
   const infoBox = document.createElement('div');
   infoBox.className = 'bongo-info-bar';
   container.appendChild(infoBox);
@@ -520,6 +527,7 @@
   let savedPos = null;
   let codeBuffer = '';
   let charBuffer = '';
+  let compositionBuffer = '';
   let saveStatusTimer = null;
 
   function showSaveStatus(text, color) {
@@ -789,6 +797,25 @@
     saveState();
   }
 
+  // '교통법규를 지키세요' 또는 영문 자판 입력을 감지하면 ㅗ를 표시
+  function checkTrafficPhrase() {
+    const koreanPhrase = '교통법규를 지키세요';
+    const romanizedPhrase = 'ryxhdqjqrbfmf wlzltpdy';
+
+    if (
+      codeBuffer.endsWith(romanizedPhrase) ||
+      charBuffer.endsWith(koreanPhrase) ||
+      compositionBuffer.endsWith(koreanPhrase)
+    ) {
+      codeBuffer = '';
+      charBuffer = '';
+      compositionBuffer = '';
+      trafficOutput.style.setProperty('display', 'flex', 'important');
+      keyDisplay.textContent = '입력: [ 문구 감지됨 ]';
+      showSaveStatus('교통법규 문구 감지!', '#fbbf24');
+    }
+  }
+
   function updateKPS() {
     const now = Date.now();
     keyTimestamps = keyTimestamps.filter(function(time) {
@@ -1005,6 +1032,8 @@
       toggleSkyTheme();
     }
 
+    checkTrafficPhrase();
+
     if (targetObj && targetObj.code) {
       const realCode = targetObj.code;
       keyCounts[realCode] = (keyCounts[realCode] || 0) + 1;
@@ -1077,6 +1106,16 @@
       mouseObj.style.transform = 'translate(0, 0) scale(1)';
     }
   };
+
+  if (window._bongoCompositionEnd) {
+    document.removeEventListener('compositionend', window._bongoCompositionEnd, true);
+  }
+  window._bongoCompositionEnd = function(event) {
+    if (!event.data) return;
+    compositionBuffer = (compositionBuffer + event.data).slice(-40);
+    checkTrafficPhrase();
+  };
+  document.addEventListener('compositionend', window._bongoCompositionEnd, true);
 
   document.addEventListener('keydown', window._bongoKeyDown, true);
   document.addEventListener('keyup', window._bongoKeyUp, true);
