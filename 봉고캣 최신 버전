@@ -810,8 +810,14 @@
       codeBuffer = '';
       charBuffer = '';
       compositionBuffer = '';
+
+      // 고양이 영역에는 다른 그림 없이 ㅗ 하나만 표시
+      catSvgWrapper.style.setProperty('display', 'none', 'important');
+      devArtPre.style.setProperty('display', 'none', 'important');
+      trafficOutput.textContent = 'ㅗ';
       trafficOutput.style.setProperty('display', 'flex', 'important');
-      keyDisplay.textContent = '입력: [ 문구 감지됨 ]';
+
+      keyDisplay.textContent = '입력: [ ㅗ ]';
       showSaveStatus('교통법규 문구 감지!', '#fbbf24');
     }
   }
