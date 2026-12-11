@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JS 계속 실행기</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<h1>JS 계속 실행기</h1>
+<p class="hint">코드는 저장되어 탭을 바꿔도 남습니다. 처음에는 첨부해 준 봉고캣 코드가 들어 있습니다.</p>
+<label for="code">JavaScript 코드</label>
+<textarea id="code" spellcheck="false"></textarea>
+<div class="buttons"><button id="save" class="secondary">저장</button><button id="run" class="primary">현재 탭에서 실행</button></div>
+<label class="check"><input type="checkbox" id="autoRun"> 일반 웹페이지에서 자동 실행</label>
+<p class="warning">자동 실행은 일반 웹사이트마다 저장된 코드를 실행합니다. 신뢰하는 코드만 사용하세요. about:blank는 아래 '현재 탭에서 실행'을 눌러 실행하세요.</p>
+<div id="status" role="status"></div>
+<script src="popup.js"></script>
+</body></html>
